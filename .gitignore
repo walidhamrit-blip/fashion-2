@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.wrangler/
+# local secrets (see .dev.vars.example)
+.dev.vars
