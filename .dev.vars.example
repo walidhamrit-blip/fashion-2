@@ -1,0 +1,3 @@
+# Copy to .dev.vars for local development: opens /admin without Cloudflare Access.
+# Never deployed. In production the admin is protected by Access (TEAM_DOMAIN, POLICY_AUD).
+ADMIN_DEV_EMAIL="owner@example.com"
