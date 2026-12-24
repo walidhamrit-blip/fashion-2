@@ -71,7 +71,7 @@ export default function Hero({ t, lang, products, onAdd }: HeroProps) {
             if (!e.currentTarget.contains(e.relatedTarget as Node)) setFocused(false);
           }}
         >
-          <div className="relative h-[clamp(380px,60svh,600px)] lg:h-[clamp(520px,92svh,940px)]">
+          <div className="relative isolate h-[clamp(380px,60svh,600px)] overflow-hidden lg:h-[clamp(520px,92svh,940px)]">
             {SCENES.map((s, i) => {
               const rel = (i - current + count) % count; // 0 centre, 1 next, 2 previous
               const side = rel === 0 ? 0 : rel === 1 ? 1 : -1;
