@@ -17,17 +17,6 @@ type Scene = {
   pieces: string[];
 };
 
-/* one product shot per catalogue piece, so an item looks the same in every look */
-const PIECE_SHOT: Record<string, string> = {
-  "wool-coat": "/images/pieces/wool-coat.jpg",
-  "silk-shirt": "/images/pieces/silk-shirt.jpg",
-  "leather-tote": "/images/pieces/leather-tote.jpg",
-  "double-trench": "/images/pieces/double-trench.jpg",
-  "cashmere-turtle": "/images/pieces/cashmere-turtle.jpg",
-  "leather-jacket": "/images/pieces/leather-jacket.jpg",
-  "loomed-cardigan": "/images/pieces/loomed-cardigan.jpg",
-};
-
 const SCENES: Scene[] = [
   {
     key: "one",
@@ -202,7 +191,7 @@ export default function Hero({ t, lang, products, onAdd }: HeroProps) {
                   >
                     <span className="relative block aspect-[3/4] overflow-hidden bg-tint">
                       <img
-                        src={PIECE_SHOT[p.id] ?? p.front}
+                        src={p.front}
                         alt=""
                         className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                       />
