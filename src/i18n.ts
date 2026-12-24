@@ -39,7 +39,7 @@ const en = {
   header: { menu: "Menu", search: "Search", openBag: "Open bag", bag: "Bag" },
   menuFooter: "AW26 — N°04 / Quiet Luxury",
   hero: {
-    alt: { silhouette: "Silhouette — flowing abaya coat", texture: "Texture — wool coat", atelier: "Atelier — hand finishing a coat" },
+    alt: { silhouette: "Silhouette — flowing abaya coat", texture: "Texture — wool coat", atelier: "Atelier — hand finishing a coat", trench: "Look — double-face trench and leather tote", silk: "Look — raw silk-knit shirt", camel: "Look — structured wool coat" },
     rail: "AW26 — N°04 / Vestiaire d’Hiver",
     season: "Autumn — Winter 2026",
     facts: "32 Pieces · 3 Ateliers · Porto — Paris",
@@ -67,6 +67,7 @@ const en = {
       cta: "Inside the Craft",
     },
     scroll: "Scroll to reveal — 03 chapters",
+    shopLook: "Shop the look",
   },
   marquee: ["Autumn — Winter 2026", "Quiet Luxury", "Virgin Merino 480gsm", "Hand-Finished in Porto", "Sculpted Silhouette", "Vegetable-Tanned Leather"],
   manifesto: {
@@ -311,7 +312,7 @@ const ar: Copy = {
   header: { menu: "القائمة", search: "بحث", openBag: "فتح الحقيبة", bag: "الحقيبة" },
   menuFooter: "AW26 — رقم 04 / فخامة هادئة",
   hero: {
-    alt: { silhouette: "القَصّة — معطف عباءة منسدل", texture: "النسيج — معطف صوف", atelier: "المشغل — تشطيب معطف يدوياً" },
+    alt: { silhouette: "القَصّة — معطف عباءة منسدل", texture: "النسيج — معطف صوف", atelier: "المشغل — تشطيب معطف يدوياً", trench: "إطلالة — ترنش مزدوج الوجه وحقيبة جلدية", silk: "إطلالة — قميص حرير خام محبوك", camel: "إطلالة — معطف صوف مهيكل" },
     rail: "AW26 — العدد 04 / خزانة الشتاء",
     season: "خريف — شتاء 2026",
     facts: "32 قطعة · 3 مشاغل · بورتو — باريس",
@@ -339,6 +340,7 @@ const ar: Copy = {
       cta: "داخل الحِرفة",
     },
     scroll: "مرّر للاكتشاف — 3 فصول",
+    shopLook: "تسوّق الإطلالة",
   },
   marquee: ["خريف — شتاء 2026", "فخامة هادئة", "ميرينو بكر 480 غ/م²", "تشطيب يدوي في بورتو", "قَصّة منحوتة", "جلد مدبوغ نباتياً"],
   manifesto: {
