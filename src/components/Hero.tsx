@@ -7,20 +7,20 @@ import { ArrowRight, Pause, Play, Plus } from "lucide-react";
 import type { CatalogProduct } from "../../shared/store";
 import type { Copy, Lang } from "../i18n";
 
-const LOCAL = (name: string) => `/images/${name}.webp`;
+const LOCAL = (name: string) => `/images/${name}`;
 
 type Scene = {
   key: "one" | "two" | "three";
-  alt: "trench" | "silk" | "camel";
+  alt: "wool" | "trench" | "leather";
   img: string;
   /* catalogue ids of the pieces visible in this photograph */
   pieces: string[];
 };
 
 const SCENES: Scene[] = [
-  { key: "one", alt: "trench", img: LOCAL("look-trench"), pieces: ["double-trench", "leather-tote"] },
-  { key: "two", alt: "silk", img: LOCAL("look-silk-shirt"), pieces: ["silk-shirt"] },
-  { key: "three", alt: "camel", img: LOCAL("street-camel"), pieces: ["wool-coat"] },
+  { key: "one", alt: "wool", img: LOCAL("look-a-wool.jpg"), pieces: ["wool-coat", "silk-shirt", "leather-tote"] },
+  { key: "two", alt: "trench", img: LOCAL("look-b-trench.jpg"), pieces: ["double-trench", "cashmere-turtle", "leather-tote"] },
+  { key: "three", alt: "leather", img: LOCAL("look-c-leather.jpg"), pieces: ["leather-jacket", "loomed-cardigan", "silk-shirt"] },
 ];
 
 type HeroProps = {
