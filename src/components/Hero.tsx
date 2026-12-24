@@ -7,20 +7,35 @@ import { ArrowRight, Pause, Play, Plus } from "lucide-react";
 import type { CatalogProduct } from "../../shared/store";
 import type { Copy, Lang } from "../i18n";
 
-const LOCAL = (name: string) => `/images/${name}.webp`;
+const CUTOUT = (name: string) => `/images/cutout/${name}`;
 
 type Scene = {
   key: "one" | "two" | "three";
-  alt: "trench" | "silk" | "camel";
+  alt: "wool" | "trench" | "leather";
   img: string;
   /* catalogue ids of the pieces visible in this photograph */
   pieces: string[];
 };
 
 const SCENES: Scene[] = [
-  { key: "one", alt: "trench", img: LOCAL("look-trench"), pieces: ["double-trench", "leather-tote"] },
-  { key: "two", alt: "silk", img: LOCAL("look-silk-shirt"), pieces: ["silk-shirt"] },
-  { key: "three", alt: "camel", img: LOCAL("street-camel"), pieces: ["wool-coat"] },
+  {
+    key: "one",
+    alt: "wool",
+    img: CUTOUT("look-a-wool.webp"),
+    pieces: ["wool-coat", "silk-shirt", "leather-tote"],
+  },
+  {
+    key: "two",
+    alt: "trench",
+    img: CUTOUT("look-b-trench.webp"),
+    pieces: ["double-trench", "cashmere-turtle", "leather-tote"],
+  },
+  {
+    key: "three",
+    alt: "leather",
+    img: CUTOUT("look-c-leather.webp"),
+    pieces: ["leather-jacket", "loomed-cardigan", "silk-shirt"],
+  },
 ];
 
 type HeroProps = {
@@ -60,7 +75,7 @@ export default function Hero({ t, lang, products, onAdd }: HeroProps) {
 
   return (
     <section id="top" className="relative bg-page text-ink">
-      <div className="mx-auto grid max-w-[1800px] grid-cols-1 gap-8 px-5 pb-12 pt-28 sm:px-10 lg:grid-cols-[62fr_38fr] lg:items-end lg:gap-14 lg:px-[60px] lg:pb-12 lg:pt-32">
+      <div className="mx-auto grid max-w-[1800px] grid-cols-1 gap-8 px-5 pb-12 pt-28 sm:px-10 lg:grid-cols-[68fr_32fr] lg:items-end lg:gap-14 lg:px-[60px] lg:pb-12 lg:pt-32">
         {/* ------------------------------ runway ------------------------------- */}
         <div
           className="relative"
@@ -71,7 +86,7 @@ export default function Hero({ t, lang, products, onAdd }: HeroProps) {
             if (!e.currentTarget.contains(e.relatedTarget as Node)) setFocused(false);
           }}
         >
-          <div className="relative h-[clamp(380px,60svh,600px)] lg:h-[clamp(480px,86svh,880px)]">
+          <div className="relative isolate h-[clamp(380px,60svh,600px)] overflow-hidden lg:h-[clamp(520px,92svh,940px)]">
             {SCENES.map((s, i) => {
               const rel = (i - current + count) % count; // 0 centre, 1 next, 2 previous
               const side = rel === 0 ? 0 : rel === 1 ? 1 : -1;
@@ -90,9 +105,9 @@ export default function Hero({ t, lang, products, onAdd }: HeroProps) {
                     zIndex: centre ? 2 : 1,
                     filter: centre ? "none" : "saturate(.75)",
                   }}
-                  className="absolute bottom-0 start-[20%] h-full w-[60%] cursor-pointer overflow-hidden transition-[transform,opacity,filter] duration-[800ms] ease-luxe disabled:cursor-default"
+                  className="absolute bottom-0 start-[8%] h-full w-[84%] cursor-pointer overflow-hidden transition-[transform,opacity,filter] duration-[800ms] ease-luxe disabled:cursor-default"
                 >
-                  <img src={s.img} alt={t.hero.alt[s.alt]} className="h-full w-full object-cover object-[50%_25%]" />
+                  <img src={s.img} alt={t.hero.alt[s.alt]} className="h-full w-full object-contain object-bottom" />
                 </button>
               );
             })}
