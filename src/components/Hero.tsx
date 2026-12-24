@@ -7,7 +7,7 @@ import { ArrowRight, Pause, Play, Plus } from "lucide-react";
 import type { CatalogProduct } from "../../shared/store";
 import type { Copy, Lang } from "../i18n";
 
-const LOCAL = (name: string) => `/images/${name}`;
+const CUTOUT = (name: string) => `/images/cutout/${name}`;
 
 type Scene = {
   key: "one" | "two" | "three";
@@ -32,19 +32,19 @@ const SCENES: Scene[] = [
   {
     key: "one",
     alt: "wool",
-    img: LOCAL("look-a-wool.jpg"),
+    img: CUTOUT("look-a-wool.webp"),
     pieces: ["wool-coat", "silk-shirt", "leather-tote"],
   },
   {
     key: "two",
     alt: "trench",
-    img: LOCAL("look-b-trench.jpg"),
+    img: CUTOUT("look-b-trench.webp"),
     pieces: ["double-trench", "cashmere-turtle", "leather-tote"],
   },
   {
     key: "three",
     alt: "leather",
-    img: LOCAL("look-c-leather.jpg"),
+    img: CUTOUT("look-c-leather.webp"),
     pieces: ["leather-jacket", "loomed-cardigan", "silk-shirt"],
   },
 ];
@@ -118,7 +118,7 @@ export default function Hero({ t, lang, products, onAdd }: HeroProps) {
                   }}
                   className="absolute bottom-0 start-[8%] h-full w-[84%] cursor-pointer overflow-hidden transition-[transform,opacity,filter] duration-[800ms] ease-luxe disabled:cursor-default"
                 >
-                  <img src={s.img} alt={t.hero.alt[s.alt]} className="h-full w-full object-cover object-[50%_25%]" />
+                  <img src={s.img} alt={t.hero.alt[s.alt]} className="h-full w-full object-contain object-bottom" />
                 </button>
               );
             })}
