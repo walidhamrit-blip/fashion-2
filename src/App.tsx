@@ -7,7 +7,6 @@ import {
   Plus,
   ArrowRight,
   ArrowUpRight,
-  ArrowDown,
   Heart,
   Truck,
   Ruler,
@@ -25,6 +24,7 @@ import { CATEGORIES, type Category, type CatalogProduct, type Localized } from "
 import { ApiError, subscribe } from "./api";
 import { useCart, useCatalog } from "./shop";
 import CartDrawer from "./components/CartDrawer";
+import Hero from "./components/Hero";
 
 /* ---------------------------------- data ---------------------------------- */
 const IMG = (id: string, w = 1200) =>
@@ -35,8 +35,6 @@ const IMG = (id: string, w = 1200) =>
 const LOCAL = (name: string) => `/images/${name}.webp`;
 
 const NAV = ["lookbook", "craft", "shop", "atelier", "journal"] as const;
-
-const CHAPTERS = ["01", "02", "03"];
 
 const HOTSPOTS = [
   { id: 1, x: "39%", y: "26%" },
@@ -59,8 +57,6 @@ const JOURNAL = [
   { img: LOCAL("journal-repair"), min: 8 },
 ];
 
-const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
-const smooth = (p: number, a: number, b: number) => clamp01((p - a) / (b - a));
 
 /* ------------------------------- primitives ------------------------------- */
 function Reveal({
@@ -162,8 +158,6 @@ export default function App() {
   const prefs = usePreferences();
   const { lang, t } = prefs;
   const rtl = t.dir === "rtl";
-  const heroWrapRef = useRef<HTMLDivElement>(null);
-  const [heroP, setHeroP] = useState(0);
   const [scrolled, setScrolled] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const { catalog, failed, reload } = useCatalog();
@@ -186,26 +180,16 @@ export default function App() {
   const stripRef = useRef<HTMLDivElement>(null);
   const drag = useRef({ down: false, startX: 0, startScroll: 0 });
 
-  /* hero progress */
   useEffect(() => {
     let raf = 0;
     const onScroll = () => {
       cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        setScrolled(window.scrollY > 24);
-        if (!heroWrapRef.current) return;
-        const rect = heroWrapRef.current.getBoundingClientRect();
-        const total = rect.height - window.innerHeight;
-        const s = Math.min(Math.max(-rect.top, 0), Math.max(total, 1));
-        setHeroP(total > 0 ? s / total : 0);
-      });
+      raf = requestAnimationFrame(() => setScrolled(window.scrollY > 24));
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
     return () => {
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
       cancelAnimationFrame(raf);
     };
   }, []);
@@ -217,11 +201,6 @@ export default function App() {
       document.body.style.overflow = "";
     };
   }, [cartOpen, mobileMenu]);
-
-  const activeChapter = heroP < 0.34 ? 0 : heroP < 0.67 ? 1 : 2;
-  const o0 = 1 - smooth(heroP, 0.24, 0.36);
-  const o1 = smooth(heroP, 0.24, 0.36) * (1 - smooth(heroP, 0.58, 0.7));
-  const o2 = smooth(heroP, 0.58, 0.7);
 
   const products = catalog?.products ?? [];
   const freeOver = catalog?.freeDeliveryOver ?? null;
@@ -421,197 +400,7 @@ export default function App() {
         </div>
       </div>
 
-      {/* ------------------------- 1. STICKY EDITORIAL HERO ------------------------- */}
-      <div id="top" ref={heroWrapRef} className="relative h-[320vh]">
-        <div className="sticky top-0 h-screen overflow-hidden bg-[#121110] text-[#EFECE6]">
-          {/* layered imagery */}
-          <div className="absolute inset-0" style={{ opacity: o0 }}>
-            <img
-              src={LOCAL("hero-silhouette")}
-              alt={t.hero.alt.silhouette}
-              style={{ transform: `scale(${1.08 + heroP * 0.35}) translateY(${heroP * 120}px)` }}
-              className="h-full w-full object-cover will-change-transform"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#121110]/85 via-[#121110]/15 to-[#121110]/45" />
-          </div>
-          <div className="absolute inset-0" style={{ opacity: o1 }}>
-            <img
-              src={IMG("photo-1539109136881-3be0616acf4b", 2000)}
-              alt={t.hero.alt.texture}
-              style={{ transform: `scale(${1.18 - heroP * 0.12}) translateY(${(0.38 - heroP) * 140}px)` }}
-              className="h-full w-full object-cover will-change-transform"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#121110]/85 via-[#121110]/20 to-[#121110]/40" />
-          </div>
-          <div className="absolute inset-0" style={{ opacity: o2 }}>
-            <img
-              src={LOCAL("hero-atelier")}
-              alt={t.hero.alt.atelier}
-              style={{ transform: `scale(${1.05 + Math.max(0, heroP - 0.6) * 0.35})` }}
-              className="h-full w-full object-cover will-change-transform"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#121110]/90 via-[#121110]/25 to-[#121110]/50" />
-          </div>
-
-          {/* giant ghost word */}
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden">
-            <span
-              style={{
-                transform: `scale(${1 + heroP * 0.25}) translateY(${heroP * -40}px)`,
-                opacity: 0.16 + heroP * 0.08,
-              }}
-              className="font-italiana select-none text-[26vw] leading-none tracking-[-0.02em] text-transparent will-change-transform"
-            >
-              <span className="text-outline">VÉRA</span>
-            </span>
-          </div>
-          <div className="grain absolute inset-0" />
-
-          {/* left-edge chapter indicator */}
-          <div className="absolute bottom-0 start-0 top-0 z-20 hidden w-[62px] flex-col items-center justify-between border-e border-white/15 bg-black/10 py-[110px] backdrop-blur-[2px] sm:flex">
-            <div className="vertical-text rotate-180 font-sans text-[10px] font-semibold uppercase tracking-[0.32em] text-white/70">
-              {t.hero.rail}
-            </div>
-            <div className="flex flex-col items-center gap-5">
-              {CHAPTERS.map((n, i) => (
-                <button
-                  key={n}
-                  aria-label={t.hero.chapters[i]}
-                  onClick={() => {
-                    const el = heroWrapRef.current;
-                    if (!el) return;
-                    const y = el.offsetTop + (el.offsetHeight - window.innerHeight) * (i / 2.2);
-                    window.scrollTo({ top: y, behavior: "smooth" });
-                  }}
-                  className="group flex flex-col items-center gap-2"
-                >
-                  <span
-                    className={`font-sans text-[10px] font-bold tracking-[0.2em] transition-all duration-500 ${
-                      activeChapter === i ? "text-white" : "text-white/35 group-hover:text-white/70"
-                    }`}
-                  >
-                    {n}
-                  </span>
-                  <span
-                    className={`h-8 w-px transition-all duration-500 ${
-                      activeChapter === i ? "bg-white" : "bg-white/20"
-                    }`}
-                  />
-                </button>
-              ))}
-              <div className="vertical-text mt-2 font-sans text-[10px] font-bold uppercase tracking-[0.3em] text-white">
-                {CHAPTERS[activeChapter]} — {t.hero.chapters[activeChapter]}
-              </div>
-            </div>
-            <div className="flex h-24 w-px flex-col justify-end overflow-hidden bg-white/15">
-              <div className="w-full bg-white transition-all duration-150" style={{ height: `${heroP * 100}%` }} />
-            </div>
-          </div>
-
-          {/* top meta inside hero */}
-          <div className="absolute inset-x-0 top-[104px] z-20 mx-auto flex max-w-[1600px] items-start justify-between px-5 sm:ps-[90px] md:px-10 md:ps-[102px]">
-            <Meta light className="!text-white/70">
-              {t.hero.season}
-            </Meta>
-            <Meta light className="hidden !text-white/70 sm:block">
-              {t.hero.facts}
-            </Meta>
-            <Meta light className="!text-white/70">
-              <span dir="ltr">{(heroP * 100).toFixed(0).padStart(2, "0")} / 100</span>
-            </Meta>
-          </div>
-
-          {/* center / bottom editorial copy — crossfading stages */}
-          <div className="absolute inset-0 z-10 mx-auto flex max-w-[1600px] flex-col justify-end px-5 pb-24 sm:ps-[90px] md:px-10 md:ps-[102px] lg:pb-16">
-            {/* stage 01 */}
-            <div className="absolute bottom-24 start-5 end-5 sm:start-[90px] md:start-[102px] md:end-10 lg:bottom-16" style={{ opacity: o0, pointerEvents: o0 > 0.5 ? "auto" : "none", transform: `translateY(${(1 - o0) * 30}px)` }}>
-              <Meta light className="mb-4 flex items-center gap-3 !text-white/80">
-                <span className="h-px w-10 bg-white/60" /> {t.hero.one.kicker}
-              </Meta>
-              <h1 className="hero-title font-display font-light leading-[0.82] tracking-[-0.02em]">
-                <span className="block text-[17vw] sm:text-[13vw] lg:text-[10.5vw]">{t.hero.one.line1}</span>
-                <span className="block text-[17vw] italic sm:text-[13vw] lg:text-[10.5vw]">
-                  {t.hero.one.line2}<span className="text-accent-soft">.</span>
-                </span>
-              </h1>
-              <div className="mt-6 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-                <p className="max-w-md font-sans text-[13px] font-light leading-relaxed tracking-wide text-white/75 md:text-sm">
-                  {t.hero.one.text}
-                </p>
-                <div className="flex items-center gap-4">
-                  <a href="#shop" className="group flex items-center gap-3 rounded-full border border-white/30 bg-white/10 px-6 py-3 backdrop-blur-md transition-all duration-500 hover:bg-[#EFECE6] hover:text-[#121110]">
-                    <span className="font-sans text-[11px] font-semibold uppercase tracking-[0.24em]">{t.hero.one.shop}</span>
-                    <ArrowRight className="h-4 w-4 transition-transform duration-500 group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1" />
-                  </a>
-                  <a href="#lookbook" className="hidden font-sans text-[11px] font-semibold uppercase tracking-[0.24em] text-white/70 underline-offset-8 hover:underline sm:block">
-                    {t.hero.one.lookbook}
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            {/* stage 02 */}
-            <div className="absolute bottom-24 start-5 end-5 sm:start-[90px] md:start-[102px] md:end-10 lg:bottom-16" style={{ opacity: o1, pointerEvents: o1 > 0.5 ? "auto" : "none", transform: `translateY(${(1 - o1) * 30}px)` }}>
-              <Meta light className="mb-4 flex items-center gap-3 !text-white/80">
-                <span className="h-px w-10 bg-white/60" /> {t.hero.two.kicker}
-              </Meta>
-              <h2 className="hero-title font-display font-light leading-[0.82] tracking-[-0.02em]">
-                <span className="block text-[17vw] sm:text-[13vw] lg:text-[10.5vw]">{t.hero.two.line1}</span>
-                <span className="block text-[17vw] italic sm:text-[13vw] lg:text-[10.5vw]">
-                  {t.hero.two.line2}<span className="text-accent-soft">.</span>
-                </span>
-              </h2>
-              <div className="mt-6 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-                <p className="max-w-md font-sans text-[13px] font-light leading-relaxed tracking-wide text-white/75 md:text-sm">
-                  {t.hero.two.text}
-                </p>
-                <div className="flex items-center gap-3 font-sans text-[10px] font-semibold uppercase tracking-[0.22em] text-white/80">
-                  <span className="rounded-full border border-white/25 px-4 py-2 backdrop-blur-md">{t.hero.two.chips[0]}</span>
-                  <span className="rounded-full border border-white/25 px-4 py-2 backdrop-blur-md">{t.hero.two.chips[1]}</span>
-                  <span className="hidden rounded-full border border-white/25 px-4 py-2 backdrop-blur-md sm:block">{t.hero.two.chips[2]}</span>
-                </div>
-              </div>
-            </div>
-
-            {/* stage 03 */}
-            <div className="absolute bottom-24 start-5 end-5 sm:start-[90px] md:start-[102px] md:end-10 lg:bottom-16" style={{ opacity: o2, pointerEvents: o2 > 0.5 ? "auto" : "none", transform: `translateY(${(1 - o2) * 30}px)` }}>
-              <Meta light className="mb-4 flex items-center gap-3 !text-white/80">
-                <span className="h-px w-10 bg-white/60" /> {t.hero.three.kicker}
-              </Meta>
-              <h2 className="hero-title font-display font-light leading-[0.82] tracking-[-0.02em]">
-                <span className="block text-[17vw] sm:text-[13vw] lg:text-[10.5vw]">{t.hero.three.line1}</span>
-                <span className="block text-[17vw] italic sm:text-[13vw] lg:text-[10.5vw]">
-                  {t.hero.three.line2}<span className="text-accent-soft">.</span>
-                </span>
-              </h2>
-              <div className="mt-6 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-                <p className="max-w-md font-sans text-[13px] font-light leading-relaxed tracking-wide text-white/75 md:text-sm">
-                  {t.hero.three.text}
-                </p>
-                <a href="#craft" className="lux-fill group flex w-fit items-center gap-3 rounded-full bg-[#EFECE6] px-6 py-3 text-[#121110] transition-all duration-500 hover:bg-accent hover:text-white">
-                  <span className="font-sans text-[11px] font-semibold uppercase tracking-[0.24em]">{t.hero.three.cta}</span>
-                  <ArrowDown className="h-4 w-4 transition-transform duration-500 group-hover:translate-y-1" />
-                </a>
-              </div>
-            </div>
-          </div>
-
-          {/* bottom progress + hint */}
-          <div className="absolute inset-x-0 bottom-0 z-20 border-t border-white/15">
-            <div className="mx-auto flex max-w-[1600px] items-center justify-between px-5 py-4 sm:ps-[90px] md:px-10 md:ps-[102px]">
-              <p className="font-sans text-[10px] font-semibold uppercase tracking-[0.28em] text-white/60" style={{ opacity: 1 - heroP * 2 }}>
-                {t.hero.scroll}
-              </p>
-              <div className="h-px flex-1 mx-6 bg-white/15">
-                <div className="h-full bg-white transition-all duration-150" style={{ width: `${heroP * 100}%` }} />
-              </div>
-              <p className="font-sans text-[10px] font-semibold uppercase tracking-[0.28em] text-white/60">
-                {t.hero.chapters[activeChapter]}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
+      <Hero t={t} lang={lang} products={products} onAdd={addToBag} />
 
       {/* ------------------------------- MARQUEE ------------------------------ */}
       <div className="overflow-hidden border-b border-line/10 bg-page py-5">
