@@ -13,14 +13,44 @@ type Scene = {
   key: "one" | "two" | "three";
   alt: "wool" | "trench" | "leather";
   img: string;
-  /* catalogue ids of the pieces visible in this photograph */
-  pieces: string[];
+  /* catalogue pieces visible in this photograph, each with a thumbnail cropped
+     from that same photograph so the tile shows exactly the garment worn in it */
+  pieces: { id: string; thumb: string }[];
 };
 
+const CROP = (name: string) => `/images/looks/${name}.jpg`;
+
 const SCENES: Scene[] = [
-  { key: "one", alt: "wool", img: LOCAL("look-a-wool.jpg"), pieces: ["wool-coat", "silk-shirt", "leather-tote"] },
-  { key: "two", alt: "trench", img: LOCAL("look-b-trench.jpg"), pieces: ["double-trench", "cashmere-turtle", "leather-tote"] },
-  { key: "three", alt: "leather", img: LOCAL("look-c-leather.jpg"), pieces: ["leather-jacket", "loomed-cardigan", "silk-shirt"] },
+  {
+    key: "one",
+    alt: "wool",
+    img: LOCAL("look-a-wool.jpg"),
+    pieces: [
+      { id: "wool-coat", thumb: CROP("a-wool-coat") },
+      { id: "silk-shirt", thumb: CROP("a-silk-shirt") },
+      { id: "leather-tote", thumb: CROP("a-leather-tote") },
+    ],
+  },
+  {
+    key: "two",
+    alt: "trench",
+    img: LOCAL("look-b-trench.jpg"),
+    pieces: [
+      { id: "double-trench", thumb: CROP("b-double-trench") },
+      { id: "cashmere-turtle", thumb: CROP("b-cashmere-turtle") },
+      { id: "leather-tote", thumb: CROP("b-leather-tote") },
+    ],
+  },
+  {
+    key: "three",
+    alt: "leather",
+    img: LOCAL("look-c-leather.jpg"),
+    pieces: [
+      { id: "leather-jacket", thumb: CROP("c-leather-jacket") },
+      { id: "loomed-cardigan", thumb: CROP("c-loomed-cardigan") },
+      { id: "silk-shirt", thumb: CROP("c-silk-shirt") },
+    ],
+  },
 ];
 
 type HeroProps = {
@@ -50,11 +80,14 @@ export default function Hero({ t, lang, products, onAdd }: HeroProps) {
 
   const piecesFor = (i: number) =>
     SCENES[i].pieces
-      .map((id) => products.find((p) => p.id === id))
-      .filter((p): p is CatalogProduct => Boolean(p));
+      .map((piece) => {
+        const product = products.find((p) => p.id === piece.id);
+        return product ? { product, thumb: piece.thumb } : null;
+      })
+      .filter((x): x is { product: CatalogProduct; thumb: string } => x !== null);
 
   const pieces = piecesFor(current);
-  const total = pieces.reduce((sum, p) => sum + p.price, 0);
+  const total = pieces.reduce((sum, { product }) => sum + product.price, 0);
   const scene = SCENES[current];
   const copy = t.hero[scene.key];
 
@@ -165,7 +198,7 @@ export default function Hero({ t, lang, products, onAdd }: HeroProps) {
                 {t.hero.shopLook}
               </p>
               <div className="mt-3 flex gap-4">
-                {pieces.map((p) => (
+                {pieces.map(({ product: p, thumb }) => (
                   <button
                     key={p.id}
                     type="button"
@@ -176,7 +209,7 @@ export default function Hero({ t, lang, products, onAdd }: HeroProps) {
                   >
                     <span className="relative block aspect-[3/4] overflow-hidden bg-tint">
                       <img
-                        src={p.front}
+                        src={thumb}
                         alt=""
                         className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                       />
