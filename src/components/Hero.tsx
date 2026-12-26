@@ -1,7 +1,8 @@
-/* Shop-by-look hero, built on the Wexora studio's storefront: a runway of three
-   looks (the current one centred, its neighbours set back). Each look shows only
-   the catalogue pieces that are actually worn in its photograph. The photograph
-   takes most of the space; the pieces stay compact. Colours follow the site theme. */
+/* Shop-by-look hero, built on the Wexora studio's storefront: a full-width runway.
+   The current look is large in the centre, its two neighbours are small at the
+   edges, and the pieces it wears are listed vertically beside it (stacked in a row
+   below on small screens). Each look shows only the catalogue pieces that are
+   actually worn in its photograph. Colours follow the site theme. */
 import { useEffect, useState } from "react";
 import { ArrowRight, Pause, Play, Plus } from "lucide-react";
 import type { CatalogProduct } from "../../shared/store";
@@ -38,6 +39,37 @@ const SCENES: Scene[] = [
   },
 ];
 
+const WIDE = "(min-width: 1024px)";
+
+/* desktop or mobile layout, following the window width */
+function useWide() {
+  const [wide, setWide] = useState(() => window.matchMedia(WIDE).matches);
+  useEffect(() => {
+    const mq = window.matchMedia(WIDE);
+    const on = () => setWide(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return wide;
+}
+
+/* place a look in the runway from its offset to the current look:
+   0 = centre (large), 1 = next (small, right), 2 = previous (small, left) */
+function slot(rel: number, wide: boolean): React.CSSProperties {
+  if (rel === 0) {
+    return wide
+      ? { left: "16%", width: "40%", height: "100%", opacity: 1, zIndex: 2 }
+      : { left: "6%", width: "88%", height: "100%", opacity: 1, zIndex: 2 };
+  }
+  if (wide) {
+    const left = rel === 1 ? "84%" : "1%";
+    return { left, width: "15%", height: "52%", opacity: 0.7, zIndex: 1, filter: "saturate(.75)" };
+  }
+  /* small screens: the side looks peek out from behind the centre look */
+  const left = rel === 1 ? "74%" : "0%";
+  return { left, width: "26%", height: "36%", opacity: 0.6, zIndex: 1, filter: "saturate(.75)" };
+}
+
 type HeroProps = {
   t: Copy;
   lang: Lang;
@@ -49,6 +81,7 @@ export default function Hero({ t, lang, products, onAdd }: HeroProps) {
   const [current, setCurrent] = useState(0);
   const count = SCENES.length;
   const go = (i: number) => setCurrent(((i % count) + count) % count);
+  const wide = useWide();
 
   /* automatic scrolling: the runway advances every few seconds, pauses while the
      pointer or keyboard focus is on it, and stays still for reduced motion */
@@ -75,10 +108,26 @@ export default function Hero({ t, lang, products, onAdd }: HeroProps) {
 
   return (
     <section id="top" className="relative bg-page text-ink">
-      <div className="mx-auto grid max-w-[1800px] grid-cols-1 gap-8 px-5 pb-12 pt-28 sm:px-10 lg:grid-cols-[68fr_32fr] lg:items-end lg:gap-14 lg:px-[60px] lg:pb-12 lg:pt-32">
+      <div className="mx-auto max-w-[1800px] px-5 pb-12 pt-28 sm:px-10 lg:px-[60px] lg:pt-32">
+        {/* ------------------------------- title ------------------------------- */}
+        <div className="grid gap-6 lg:grid-cols-2 lg:items-end lg:gap-14">
+          <div key={current} className="hero-in min-w-0">
+            <p className="font-sans text-[11px] font-bold uppercase tracking-[0.2em] text-accent">
+              {copy.kicker} · {String(current + 1).padStart(2, "0")} / 0{count}
+            </p>
+            <h1 className="hero-title mt-4 font-display text-[clamp(44px,4.4vw,78px)] font-light leading-[0.9] tracking-[-0.03em]">
+              {copy.line1} <span className="italic">{copy.line2}</span>
+              <span className="text-accent">.</span>
+            </h1>
+          </div>
+          <p className="max-w-md font-sans text-sm font-light leading-relaxed tracking-wide text-ink/70 lg:justify-self-end">
+            {copy.text}
+          </p>
+        </div>
+
         {/* ------------------------------ runway ------------------------------- */}
         <div
-          className="relative"
+          className="relative mt-8 lg:mt-10"
           onMouseEnter={() => setHovered(true)}
           onMouseLeave={() => setHovered(false)}
           onFocus={() => setFocused(true)}
@@ -86,11 +135,10 @@ export default function Hero({ t, lang, products, onAdd }: HeroProps) {
             if (!e.currentTarget.contains(e.relatedTarget as Node)) setFocused(false);
           }}
         >
-          <div className="relative isolate h-[clamp(380px,60svh,600px)] overflow-hidden lg:h-[clamp(520px,92svh,940px)]">
+          <div className="relative isolate h-[clamp(380px,60svh,560px)] lg:h-[clamp(480px,80svh,820px)]">
             {SCENES.map((s, i) => {
-              const rel = (i - current + count) % count; // 0 centre, 1 next, 2 previous
-              const side = rel === 0 ? 0 : rel === 1 ? 1 : -1;
-              const centre = side === 0;
+              const rel = (i - current + count) % count;
+              const centre = rel === 0;
               return (
                 <button
                   key={s.key}
@@ -99,19 +147,64 @@ export default function Hero({ t, lang, products, onAdd }: HeroProps) {
                   disabled={centre}
                   aria-label={`${t.hero.alt[s.alt]}`}
                   aria-current={centre}
-                  style={{
-                    transform: centre ? "translate(0, 0) scale(1)" : `translate(${side * 64}%, -4%) scale(.5)`,
-                    opacity: centre ? 1 : 0.7,
-                    zIndex: centre ? 2 : 1,
-                    filter: centre ? "none" : "saturate(.75)",
-                  }}
-                  className="absolute bottom-0 start-[8%] h-full w-[84%] cursor-pointer overflow-hidden transition-[transform,opacity,filter] duration-[800ms] ease-luxe disabled:cursor-default"
+                  style={slot(rel, wide)}
+                  className="absolute bottom-0 cursor-pointer overflow-hidden transition-[left,width,height,opacity,filter] duration-[800ms] ease-luxe disabled:cursor-default"
                 >
                   <img src={s.img} alt={t.hero.alt[s.alt]} className="h-full w-full object-contain object-bottom" />
                 </button>
               );
             })}
           </div>
+
+          {/* ---------------- pieces worn by the look: beside it on desktop ---------------- */}
+          {pieces.length > 0 && (
+            <div className="mt-6 lg:absolute lg:left-[62%] lg:top-0 lg:mt-0 lg:flex lg:h-[clamp(480px,80svh,820px)] lg:w-[20%] lg:flex-col lg:justify-center">
+              <p className="font-sans text-[10px] font-semibold uppercase tracking-[0.2em] text-ink/50">
+                {t.hero.shopLook}
+              </p>
+              <div className="mt-3 flex flex-col gap-3">
+                {pieces.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => onAdd(p)}
+                    disabled={p.soldOut}
+                    aria-label={t.shop.add(t.money(p.price))}
+                    className="group flex min-w-0 items-center gap-4 text-start disabled:opacity-50"
+                  >
+                    <span className="relative block aspect-[3/4] w-[72px] shrink-0 overflow-hidden bg-tint lg:w-[88px]">
+                      <img
+                        src={p.front}
+                        alt=""
+                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                      />
+                    </span>
+                    <span className="flex min-w-0 flex-1 flex-col">
+                      <span className="font-sans text-[12px] font-semibold leading-snug lg:text-[13px]">
+                        {p.name[lang]}
+                      </span>
+                      <span className="mt-1 flex items-center justify-between gap-2 font-sans text-[11px] text-ink/60">
+                        <span dir="ltr">{t.money(p.price)}</span>
+                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-line/30 transition-colors group-hover:bg-ink group-hover:text-page">
+                          <Plus className="h-3 w-3" />
+                        </span>
+                      </span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+
+              <a
+                href="#shop"
+                className="mt-6 flex h-12 items-center justify-between bg-ink px-5 font-sans text-[12px] font-semibold uppercase tracking-[0.18em] text-page transition-colors duration-500 hover:bg-accent hover:text-white"
+              >
+                <span>{t.hero.shopLook}</span>
+                <span dir="ltr" className="font-normal normal-case tracking-normal">
+                  {t.money(total)}
+                </span>
+              </a>
+            </div>
+          )}
 
           {/* switch */}
           <div className="mt-5 flex items-center justify-center gap-5">
@@ -159,65 +252,6 @@ export default function Hero({ t, lang, products, onAdd }: HeroProps) {
               {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
             </button>
           </div>
-        </div>
-
-        {/* ------------------------------- edit -------------------------------- */}
-        <div key={current} className="hero-in min-w-0">
-          <p className="font-sans text-[11px] font-bold uppercase tracking-[0.2em] text-accent">
-            {copy.kicker} · {String(current + 1).padStart(2, "0")} / 0{count}
-          </p>
-          <h1 className="hero-title mt-4 font-display text-[clamp(44px,4.4vw,78px)] font-light leading-[0.9] tracking-[-0.03em]">
-            {copy.line1} <span className="italic">{copy.line2}</span>
-            <span className="text-accent">.</span>
-          </h1>
-          <p className="mt-5 max-w-md font-sans text-sm font-light leading-relaxed tracking-wide text-ink/70">
-            {copy.text}
-          </p>
-
-          {pieces.length > 0 && (
-            <>
-              <p className="mt-7 font-sans text-[10px] font-semibold uppercase tracking-[0.2em] text-ink/50">
-                {t.hero.shopLook}
-              </p>
-              <div className="mt-3 flex gap-4">
-                {pieces.map((p) => (
-                  <button
-                    key={p.id}
-                    type="button"
-                    onClick={() => onAdd(p)}
-                    disabled={p.soldOut}
-                    aria-label={t.shop.add(t.money(p.price))}
-                    className="group flex w-[clamp(96px,9vw,132px)] shrink-0 flex-col text-start disabled:opacity-50"
-                  >
-                    <span className="relative block aspect-[3/4] overflow-hidden bg-tint">
-                      <img
-                        src={p.front}
-                        alt=""
-                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                      />
-                    </span>
-                    <span className="mt-2 truncate font-sans text-[12px] font-semibold">{p.name[lang]}</span>
-                    <span className="mt-1 flex items-center justify-between gap-2 font-sans text-[11px] text-ink/60">
-                      <span dir="ltr">{t.money(p.price)}</span>
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-line/30 transition-colors group-hover:bg-ink group-hover:text-page">
-                        <Plus className="h-3 w-3" />
-                      </span>
-                    </span>
-                  </button>
-                ))}
-              </div>
-
-              <a
-                href="#shop"
-                className="mt-6 flex h-12 items-center justify-between bg-ink px-5 font-sans text-[12px] font-semibold uppercase tracking-[0.18em] text-page transition-colors duration-500 hover:bg-accent hover:text-white"
-              >
-                <span>{t.hero.shopLook}</span>
-                <span dir="ltr" className="font-normal normal-case tracking-normal">
-                  {t.money(total)}
-                </span>
-              </a>
-            </>
-          )}
         </div>
       </div>
     </section>

@@ -25,6 +25,7 @@ import { ApiError, subscribe } from "./api";
 import { useCart, useCatalog } from "./shop";
 import CartDrawer from "./components/CartDrawer";
 import Hero from "./components/Hero";
+import TryOn from "./components/TryOn";
 
 /* ---------------------------------- data ---------------------------------- */
 const IMG = (id: string, w = 1200) =>
@@ -34,7 +35,7 @@ const IMG = (id: string, w = 1200) =>
    Product photos and prices come from the API; these illustrate the pages. */
 const LOCAL = (name: string) => `/images/${name}.webp`;
 
-const NAV = ["lookbook", "craft", "shop", "atelier", "journal"] as const;
+const NAV = ["lookbook", "craft", "shop", "essayage", "atelier", "journal"] as const;
 
 const HOTSPOTS = [
   { id: 1, x: "39%", y: "26%" },
@@ -895,6 +896,9 @@ export default function App() {
           </Reveal>
         </div>
       </section>
+
+      {/* ----------------------------- ESSAYAGE (try-on) ----------------------------- */}
+      <TryOn catalog={catalog} failed={failed} lang={lang} money={t.money} />
 
       {/* --------------------------- 4. DARK ATELIER --------------------------- */}
       <section id="atelier" className="lux-glow relative overflow-hidden bg-[#121110] text-[#EFECE6] dark:border-y dark:border-accent/25 dark:bg-[#0a0807]">

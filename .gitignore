@@ -3,3 +3,7 @@ dist/
 .wrangler/
 # local secrets (see .dev.vars.example)
 .dev.vars
+
+# fichiers de génération et téléchargements du brief (non publiés)
+tryon_gen2/
+google_drive/
