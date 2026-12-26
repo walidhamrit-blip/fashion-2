@@ -58,12 +58,12 @@ function useWide() {
 function slot(rel: number, wide: boolean): React.CSSProperties {
   if (rel === 0) {
     return wide
-      ? { left: "16%", width: "40%", height: "100%", opacity: 1, zIndex: 2 }
+      ? { left: "14%", width: "44%", height: "100%", opacity: 1, zIndex: 2 }
       : { left: "6%", width: "88%", height: "100%", opacity: 1, zIndex: 2 };
   }
   if (wide) {
-    const left = rel === 1 ? "84%" : "1%";
-    return { left, width: "15%", height: "52%", opacity: 0.7, zIndex: 1, filter: "saturate(.75)" };
+    const left = rel === 1 ? "80%" : "1%";
+    return { left, width: "19%", height: "56%", opacity: 0.7, zIndex: 1, filter: "saturate(.75)" };
   }
   /* small screens: the side looks peek out from behind the centre look */
   const left = rel === 1 ? "74%" : "0%";
@@ -127,7 +127,7 @@ export default function Hero({ t, lang, products, onAdd }: HeroProps) {
 
         {/* ------------------------------ runway ------------------------------- */}
         <div
-          className="relative mt-8 lg:mt-10"
+          className="relative mt-8 lg:-mt-8"
           onMouseEnter={() => setHovered(true)}
           onMouseLeave={() => setHovered(false)}
           /* only keyboard focus pauses the runway: a mouse click also focuses the
@@ -139,7 +139,7 @@ export default function Hero({ t, lang, products, onAdd }: HeroProps) {
             if (!e.currentTarget.contains(e.relatedTarget as Node)) setFocused(false);
           }}
         >
-          <div className="relative isolate h-[clamp(380px,60svh,560px)] lg:h-[clamp(480px,80svh,820px)]">
+          <div className="relative isolate h-[clamp(380px,60svh,560px)] lg:h-[clamp(480px,88svh,840px)]">
             {SCENES.map((s, i) => {
               const rel = (i - current + count) % count;
               const centre = rel === 0;
@@ -162,7 +162,7 @@ export default function Hero({ t, lang, products, onAdd }: HeroProps) {
 
           {/* ---------------- pieces worn by the look: beside it on desktop ---------------- */}
           {pieces.length > 0 && (
-            <div className="mt-6 lg:absolute lg:left-[62%] lg:top-0 lg:mt-0 lg:flex lg:h-[clamp(480px,80svh,820px)] lg:w-[20%] lg:flex-col lg:justify-center">
+            <div className="mt-6 lg:absolute lg:left-[62%] lg:top-0 lg:mt-0 lg:flex lg:h-[clamp(480px,88svh,840px)] lg:w-[20%] lg:flex-col lg:justify-center">
               <p className="font-sans text-[10px] font-semibold uppercase tracking-[0.2em] text-ink/50">
                 {t.hero.shopLook}
               </p>
