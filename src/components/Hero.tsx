@@ -130,7 +130,11 @@ export default function Hero({ t, lang, products, onAdd }: HeroProps) {
           className="relative mt-8 lg:mt-10"
           onMouseEnter={() => setHovered(true)}
           onMouseLeave={() => setHovered(false)}
-          onFocus={() => setFocused(true)}
+          /* only keyboard focus pauses the runway: a mouse click also focuses the
+             button, and that focus must not stop the scrolling afterwards */
+          onFocus={(e) => {
+            if (e.target.matches(":focus-visible")) setFocused(true);
+          }}
           onBlur={(e) => {
             if (!e.currentTarget.contains(e.relatedTarget as Node)) setFocused(false);
           }}
