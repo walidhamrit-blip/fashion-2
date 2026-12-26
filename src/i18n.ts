@@ -35,7 +35,7 @@ const en = {
   },
   announcement: (freeOver: string | null) =>
     freeOver ? `Free delivery over ${freeOver} — AW26 has arrived` : "AW26 has arrived — cash on delivery across Libya",
-  nav: { lookbook: "Lookbook", craft: "Craft", shop: "Shop", atelier: "Atelier", journal: "Journal" },
+  nav: { lookbook: "Lookbook", craft: "Craft", shop: "Shop", essayage: "Essayage", atelier: "Atelier", journal: "Journal" },
   header: { menu: "Menu", search: "Search", openBag: "Open bag", bag: "Bag" },
   menuFooter: "AW26 — N°04 / Quiet Luxury",
   hero: {
@@ -163,6 +163,7 @@ const en = {
       Hijabs: "Hijabs",
       Leather: "Leather",
       Accessories: "Accessories",
+      Skirts: "Skirts",
     },
     count: (n: number) => `${n} pieces — AW26`,
     wishlist: "Wishlist",
@@ -308,7 +309,7 @@ const ar: Copy = {
   },
   announcement: (freeOver) =>
     freeOver ? `توصيل مجاني للطلبات فوق ${freeOver} — وصلت تشكيلة خريف وشتاء 2026` : "وصلت تشكيلة خريف وشتاء 2026 — الدفع عند الاستلام في كل ليبيا",
-  nav: { lookbook: "الإطلالات", craft: "الحِرفة", shop: "المتجر", atelier: "المشغل", journal: "المجلة" },
+  nav: { lookbook: "الإطلالات", craft: "الحِرفة", shop: "المتجر", essayage: "تجربة الملابس", atelier: "المشغل", journal: "المجلة" },
   header: { menu: "القائمة", search: "بحث", openBag: "فتح الحقيبة", bag: "الحقيبة" },
   menuFooter: "AW26 — رقم 04 / فخامة هادئة",
   hero: {
@@ -436,6 +437,7 @@ const ar: Copy = {
       Hijabs: "حجابات",
       Leather: "جلديات",
       Accessories: "إكسسوارات",
+      Skirts: "تنانير",
     },
     count: (n) => `${piecesAr(n)} — AW26`,
     wishlist: "المفضلة",
