@@ -97,7 +97,8 @@ const COPY = {
   mannequinNote: "Mannequin et pièces générés à titre indicatif.",
   turnHint: "Glissez sur l'image pour tourner le mannequin (flèches du clavier aussi).",
   turnLabel: "Rotation du mannequin",
-  noTurn: "Vue à 360° pas encore disponible pour cette tenue : vue de face.",
+  noTurn:
+    "Rotation à 360° indisponible avec cette tenue : elle est disponible pour le mannequin seul, le manteau, le trench, la veste ou la chemise seule. Vue de face.",
   empty: "Votre tenue est vide. Ajoutez une pièce depuis la liste pour la voir sur le mannequin.",
   composeTitle: "Ma tenue",
   composeHint: "Modifiez la taille de chaque pièce, ou retirez-la.",
@@ -202,7 +203,7 @@ function Turntable({
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
         onKeyDown={onKeyDown}
-        className={`relative mx-auto aspect-[3/4] w-full max-w-[220px] select-none overflow-hidden bg-tint sm:max-w-[380px] ${
+        className={`relative mx-auto aspect-[3/4] w-full max-w-[220px] select-none overflow-hidden bg-tint sm:max-w-[380px] lg:max-w-[440px] ${
           turnable ? "cursor-grab touch-pan-y active:cursor-grabbing" : ""
         }`}
       >
@@ -216,7 +217,7 @@ function Turntable({
       </div>
       {turnable ? (
         <div className="mt-3">
-          <div role="group" aria-label={turnLabel} className="mx-auto flex w-full max-w-[220px] gap-[2px] sm:max-w-[380px]">
+          <div role="group" aria-label={turnLabel} className="mx-auto flex w-full max-w-[220px] gap-[2px] sm:max-w-[380px] lg:max-w-[440px]">
             {Array.from({ length: SEGMENTS }, (_, i) => (
               <button
                 key={i}
@@ -424,8 +425,8 @@ export default function TryOn({
         </div>
 
         {/* aperçu + ma tenue */}
-        <div className="mt-12 grid scroll-mt-28 gap-8 lg:grid-cols-[minmax(0,380px)_minmax(0,1fr)_minmax(0,340px)] lg:items-start lg:gap-8">
-          <div className="border border-line/12 bg-page p-5 md:p-7">
+        <div className="mt-12 grid scroll-mt-28 gap-8 lg:grid-cols-[minmax(0,260px)_minmax(0,1fr)_minmax(0,320px)] lg:items-start lg:gap-8">
+          <div className="border border-line/12 bg-page p-5 md:p-7 lg:order-2 lg:p-6">
             <div className="mb-5">
               <h3 className="font-display text-3xl font-light">{COPY.stageTitle}</h3>
             </div>
@@ -452,7 +453,7 @@ export default function TryOn({
           </div>
 
         {/* les pièces : n'importe lesquelles, en quantité libre */}
-        <div className="min-w-0">
+        <div className="min-w-0 lg:order-1">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
             <div>
               <h3 className="font-display text-3xl font-light">{COPY.railTitle}</h3>
@@ -560,7 +561,7 @@ export default function TryOn({
           </div>
         </div>
 
-          <div className="border border-line/12 bg-page p-5 md:p-7">
+          <div className="border border-line/12 bg-page p-5 md:p-7 lg:order-3">
             <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
               <div>
                 <h3 className="font-display text-3xl font-light">{COPY.composeTitle}</h3>
