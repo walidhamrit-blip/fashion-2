@@ -84,7 +84,7 @@ export default function Hero({ t, lang, products, onAdd }: HeroProps) {
   const wide = useWide();
 
   /* automatic scrolling: the runway advances every few seconds, pauses while the
-     pointer or keyboard focus is on it, and stays still for reduced motion */
+     pointer moves over it or keyboard focus is on it, and stays still for reduced motion */
   const [playing, setPlaying] = useState(true);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -128,8 +128,11 @@ export default function Hero({ t, lang, products, onAdd }: HeroProps) {
         {/* ------------------------------ runway ------------------------------- */}
         <div
           className="relative mt-8 lg:-mt-8"
-          onMouseEnter={() => setHovered(true)}
-          onMouseLeave={() => setHovered(false)}
+          /* the pause on hover starts with a real pointer movement: a pointer that
+             already rests on the runway when the page opens (or after coming back to
+             the top) must not stop the scrolling */
+          onPointerMove={() => setHovered(true)}
+          onPointerLeave={() => setHovered(false)}
           /* only keyboard focus pauses the runway: a mouse click also focuses the
              button, and that focus must not stop the scrolling afterwards */
           onFocus={(e) => {
